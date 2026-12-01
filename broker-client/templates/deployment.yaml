@@ -37,6 +37,12 @@ spec:
           {{- toYaml .Values.securityContext | nindent 12 }}
         image: "{{ .Values.image.repository }}:{{ include "broker-client.imageTag" . }}"
         imagePullPolicy: {{ .Values.image.pullPolicy }}
+        {{- if .Values.config.webhookListenPort }}
+        ports:
+        - name: webhook
+          containerPort: {{ .Values.config.webhookListenPort | int }}
+          protocol: TCP
+        {{- end }}
         envFrom:
         - secretRef:
             name: {{ include "broker-client.fullname" . }}

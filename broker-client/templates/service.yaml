@@ -1,0 +1,17 @@
+{{- if .Values.config.webhookListenPort }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "broker-client.fullname" . }}-webhook
+  labels:
+    {{- include "broker-client.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "broker-client.selectorLabels" . | nindent 4 }}
+  ports:
+  - name: webhook
+    port: {{ .Values.config.webhookListenPort | int }}
+    targetPort: webhook
+    protocol: TCP
+{{- end }}
