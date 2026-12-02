@@ -37,6 +37,17 @@ spec:
           {{- toYaml .Values.securityContext | nindent 12 }}
         image: "{{ .Values.image.repository }}:{{ include "broker-client.imageTag" . }}"
         imagePullPolicy: {{ .Values.image.pullPolicy }}
+        {{- if .Values.config.webhookListenPort }}
+        ports:
+        - name: webhook
+          containerPort: {{ include "broker-client.webhookPort" . }}
+          protocol: TCP
+        # The listener only accepts POST (GET returns 405), so check the port with a TCP connect.
+        readinessProbe:
+          tcpSocket:
+            port: webhook
+          periodSeconds: 10
+        {{- end }}
         envFrom:
         - secretRef:
             name: {{ include "broker-client.fullname" . }}

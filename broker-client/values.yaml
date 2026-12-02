@@ -68,6 +68,17 @@ config:
   # Set to "1" to enable request debug logging
   debugRequests: ''
 
+  # Optional: Webhook listener. Off unless a port is set.
+  # Lets a system in your network (e.g. a self-managed GitLab server) send webhooks to the broker,
+  # which forwards them to Aikido. Creates a ClusterIP Service on this port.
+  # The listener serves plain HTTP and is not authenticated: only allow the webhook sender to reach it
+  # (e.g. with a NetworkPolicy).
+  # Example: "8081"
+  webhookListenPort: ''
+  # Optional: Interface to bind the listener to. Leave empty in Kubernetes (all interfaces),
+  # otherwise the Service cannot reach the pod.
+  webhookListenHost: ''
+
   # Optional: No proxy configuration
   # Comma-separated list of hosts/domains that should bypass the proxy
   # Example: "localhost,127.0.0.1,.company.local"
@@ -98,7 +109,7 @@ config:
 image:
   repository: aikidosecurity/broker-client
   pullPolicy: IfNotPresent
-  tag: '1.0.55' # Overrides the image tag (default is the appVersion from Chart.yaml)
+  tag: '1.0.56' # Overrides the image tag (default is the appVersion from Chart.yaml)
 
 imagePullSecrets: []
 nameOverride: ''
