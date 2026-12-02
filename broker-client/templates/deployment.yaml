@@ -40,8 +40,13 @@ spec:
         {{- if .Values.config.webhookListenPort }}
         ports:
         - name: webhook
-          containerPort: {{ .Values.config.webhookListenPort | int }}
+          containerPort: {{ include "broker-client.webhookPort" . }}
           protocol: TCP
+        # The listener only accepts POST (GET returns 405), so check the port with a TCP connect.
+        readinessProbe:
+          tcpSocket:
+            port: webhook
+          periodSeconds: 10
         {{- end }}
         envFrom:
         - secretRef:

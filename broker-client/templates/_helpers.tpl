@@ -22,6 +22,20 @@ Create a default fully qualified app name.
 {{- end }}
 
 {{/*
+Webhook listener port as a decimal integer. Uses atoi because int reads a leading zero as octal.
+*/}}
+{{- define "broker-client.webhookPort" -}}
+{{- .Values.config.webhookListenPort | toString | atoi -}}
+{{- end }}
+
+{{/*
+Name of the webhook Service. The fullname is truncated first so the suffix keeps it within 63 characters.
+*/}}
+{{- define "broker-client.webhookServiceName" -}}
+{{- printf "%s-webhook" (include "broker-client.fullname" . | trunc 55 | trimSuffix "-") -}}
+{{- end }}
+
+{{/*
 Create chart name and version as used by the chart label.
 */}}
 {{- define "broker-client.chart" -}}
