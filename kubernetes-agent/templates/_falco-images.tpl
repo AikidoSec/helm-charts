@@ -8,14 +8,19 @@
 {{- end -}}
 
 {{- define "kubernetes-agent.falcoImageReference" -}}
-{{- with .image.registry -}}
+{{- $repository := include "kubernetes-agent.falcoImageRepository" .image -}}
+{{- if .image.digest -}}
+{{- printf "%s@%s" $repository .image.digest -}}
+{{- else -}}
+{{- printf "%s:%s" $repository (default .defaultTag .image.tag) -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "kubernetes-agent.falcoImageRepository" -}}
+{{- with .registry -}}
 {{- printf "%s/" . -}}
 {{- end -}}
-{{- if .image.digest -}}
-{{- printf "%s@%s" .image.repository .image.digest -}}
-{{- else -}}
-{{- printf "%s:%s" .image.repository (default .defaultTag .image.tag) -}}
-{{- end -}}
+{{- .repository -}}
 {{- end -}}
 
 {{/* Report the configured Falco version even when the image is referenced by digest. */}}
