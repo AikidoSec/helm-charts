@@ -9,9 +9,10 @@ agent:
   priorityClassName: ''
   controllerCacheSyncTimeout: '60m'
   externalSecret: ''
-  # Extra volumes and mounts for the agent only, appended after the top-level lists.
+  # Extra volumes, mounts and env vars for the agent only, appended after the top-level lists.
   additionalVolumes: []
   additionalVolumeMounts: []
+  additionalEnvVars: []
   # Enable auto-updates of the agent and SBOM collector
   # When enabled, the agent can update itself and the SBOM collector by patching deployments/daemonsets
   # When disabled, workload RBAC is still required for restarts and managing enabled components
@@ -48,10 +49,11 @@ sbomCollector:
     repository: public.ecr.aws/aikido-cloud/kubernetes-sbom-collector
     pullPolicy: IfNotPresent
     tag: v1.12.2
-  # Extra volumes and mounts for the SBOM collector only (Deployment or DaemonSet),
+  # Extra volumes, mounts and env vars for the SBOM collector only (Deployment or DaemonSet),
   # appended after the top-level lists.
   additionalVolumes: []
   additionalVolumeMounts: []
+  additionalEnvVars: []
   # If set to true, the agent will run the SBOM collector as a daemonSet.
   # Otherwise, it will run it as a deployment.
   runAsDaemonSet: true
@@ -269,6 +271,7 @@ affinity: {}
 
 tolerations: []
 
+# Extra env vars shared by the agent and SBOM collector.
 additionalEnvVars: []
 
 # Extra volumes and mounts shared by the agent and SBOM collector.
