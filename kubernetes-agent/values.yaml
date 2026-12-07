@@ -323,7 +323,11 @@ falco:
     tag: "0.45.1"
     registry: public.ecr.aws
     repository: aikido-cloud/falco
+    # Set the manifest digest for this repository and tag to pull by digest.
+    # Set agent.autoUpdate.enabled=false when using a digest with the current tag-only updater.
+    digest: "sha256:69e957f91b3a6beb5c82e2afae33ec3e4479dab2d4421475d288d0cd113cedf6"
   driver:
+    # Note: Using any other driver kind that requires initContainers with `agent.autoUpdate` enabled will not work on clusters that require digest pinned images.
     kind: modern_ebpf
 
   # Makes the DaemonSet name predictable: RELEASE-NAME-kubernetes-agent-runtime-detection
