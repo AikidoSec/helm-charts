@@ -41,7 +41,7 @@ spec:
         - name: sbom-collector
           securityContext:
             {{- toYaml .Values.sbomCollector.securityContext | nindent 12 }}
-          image: "{{ .Values.sbomCollector.image.repository }}:{{ .Values.sbomCollector.image.tag }}"
+          image: "{{ .Values.sbomCollector.image.repository }}@{{ required "sbomCollector.image.digest is required" .Values.sbomCollector.image.digest }}"
           imagePullPolicy: {{ .Values.sbomCollector.image.pullPolicy }}
           args: [ "-health-probe-bind-address=:{{ .Values.healthCheck.port }}" ]
           env:
