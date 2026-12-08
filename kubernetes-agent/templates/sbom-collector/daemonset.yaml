@@ -146,7 +146,11 @@ spec:
       terminationGracePeriodSeconds: 30
       volumes:
         - name: tmp
+          {{- with .Values.sbomCollector.tmpVolume }}
+          {{- toYaml . | nindent 10 }}
+          {{- else }}
           emptyDir: { }
+          {{- end }}
         - name: ecr-cache-config
           emptyDir: { }
         {{- if eq (int .Values.sbomCollector.securityContext.runAsUser) 0 }}

@@ -1,0 +1,59 @@
+suite: SBOM collector temporary storage
+set:
+  sbomCollector.enabled: true
+tests:
+  - it: uses an emptyDir for the DaemonSet by default
+    template: templates/sbom-collector/daemonset.yaml
+    asserts: &defaultTmp
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: tmp
+            emptyDir: {}
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: tmp
+            mountPath: /tmp
+
+  - it: uses an emptyDir for the Deployment by default
+    template: templates/sbom-collector/deployment.yaml
+    set:
+      sbomCollector.runAsDaemonSet: false
+    asserts: *defaultTmp
+
+  - it: uses the configured volume source for the DaemonSet
+    template: templates/sbom-collector/daemonset.yaml
+    set:
+      sbomCollector.tmpVolume: &tmpVolume
+        ephemeral:
+          volumeClaimTemplate:
+            spec:
+              storageClassName: test-storage
+              accessModes: [ReadWriteOnce]
+              resources:
+                requests:
+                  storage: 20Gi
+    asserts: &customTmp
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: tmp
+            <<: *tmpVolume
+      - notContains:
+          path: spec.template.spec.volumes
+          content:
+            name: tmp
+            emptyDir: {}
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: tmp
+            mountPath: /tmp
+
+  - it: uses the configured volume source for the Deployment
+    template: templates/sbom-collector/deployment.yaml
+    set:
+      sbomCollector.runAsDaemonSet: false
+      sbomCollector.tmpVolume: *tmpVolume
+    asserts: *customTmp

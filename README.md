@@ -134,6 +134,26 @@ sbomCollector:
 
 For environments running on managed Kubernetes services, Aikido supports authentication via native workload identities.
 
+### Temporary storage for image scans
+
+The SBOM collector uses a node-local `emptyDir` for `/tmp` by default. To use separate storage, configure a generic ephemeral volume:
+
+```yaml
+sbomCollector:
+  enabled: true
+  tmpVolume:
+    ephemeral:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: my-storage-class
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 20Gi
+```
+
+Choose a StorageClass that provisions storage off the node, and size the claim for unpacked images. Kubernetes creates and deletes one claim per collector pod.
+
 ### Private registry authentication
 
 The SBOM collector supports multiple mechanisms for authenticating to private registries when it needs to fetch images for SBOM generation.
