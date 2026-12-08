@@ -154,6 +154,8 @@ sbomCollector:
 
 Choose a StorageClass that provisions storage off the node, and size the claim for unpacked images. Kubernetes creates and deletes one claim per collector pod.
 
+If `/tmp` isn't writable by the collector and your storage driver supports `fsGroup`, set `sbomCollector.podSecurityContext.fsGroup`. This works in both modes. If the collector's pod security context is empty, the DaemonSet falls back to the top-level `podSecurityContext`.
+
 ### Private registry authentication
 
 The SBOM collector supports multiple mechanisms for authenticating to private registries when it needs to fetch images for SBOM generation.

@@ -57,3 +57,32 @@ tests:
       sbomCollector.runAsDaemonSet: false
       sbomCollector.tmpVolume: *tmpVolume
     asserts: *customTmp
+
+  - it: applies the collector fsGroup to the Deployment pod
+    template: templates/sbom-collector/deployment.yaml
+    set:
+      sbomCollector.runAsDaemonSet: false
+      sbomCollector.podSecurityContext.fsGroup: 2000
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 2000
+
+  - it: prefers the collector pod security context for the DaemonSet
+    template: templates/sbom-collector/daemonset.yaml
+    set:
+      podSecurityContext.fsGroup: 3000
+      sbomCollector.podSecurityContext.fsGroup: 2000
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 2000
+
+  - it: falls back to the top-level pod security context for the DaemonSet
+    template: templates/sbom-collector/daemonset.yaml
+    set:
+      podSecurityContext.fsGroup: 3000
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 3000
