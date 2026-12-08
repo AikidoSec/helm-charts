@@ -26,7 +26,7 @@ config:
 
 ### Custom CA Certificates
 
-If your cluster uses a TLS-intercepting proxy, the agent container may not trust the proxy's CA certificate. You can mount a custom CA bundle using `additionalVolumes` and `additionalVolumeMounts`, and point Go's TLS stack at it with the `SSL_CERT_FILE` or `SSL_CERT_DIR` environment variable.
+If your cluster uses a TLS-intercepting proxy, or the SBOM collector pulls images from a registry with a private CA, the containers may not trust that CA certificate. You can mount a custom CA bundle using `additionalVolumes` and `additionalVolumeMounts`, and point Go's TLS stack at it with the `SSL_CERT_FILE` or `SSL_CERT_DIR` environment variable.
 
 ```yaml
 additionalEnvVars:
@@ -46,6 +46,10 @@ additionalVolumeMounts:
 ```
 
 The volume source can be a `hostPath`, `configMap`, `secret`, or any other Kubernetes volume type that contains your CA bundle.
+
+These top-level keys apply to both the agent and the SBOM collector. To target a single component, use `agent.additionalEnvVars`, `agent.additionalVolumes`, `agent.additionalVolumeMounts` or their `sbomCollector.*` equivalents; they are appended after the shared lists.
+
+Environment variables that use `valueFrom.secretKeyRef` or `configMapKeyRef` are injected when the pod starts and are not refreshed afterwards. Restart the agent or SBOM collector after rotating a referenced Secret, or mount the value as a volume instead, as shown above.
 
 ## Installation
 

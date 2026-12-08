@@ -82,6 +82,12 @@ spec:
             - name: NO_PROXY
               value: {{ .Values.config.proxy.noProxy | quote }}
             {{- end }}
+            {{- with .Values.additionalEnvVars }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- with .Values.sbomCollector.additionalEnvVars }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           ports:
             - name: health
               containerPort: {{ .Values.healthCheck.port }}
