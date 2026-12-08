@@ -21,8 +21,10 @@ config:
   proxy:
     httpProxy: 'http://proxy.company.com:8080'
     httpsProxy: 'http://proxy.company.com:8080'
-    noProxy: 'localhost,127.0.0.1,.local,.cluster.local'
+    noProxy: 'localhost,127.0.0.1,.local,.cluster.local,aikido-agent-kubernetes-agent'
 ```
+
+The SBOM collector reaches the agent over plain HTTP using the agent service's short name, which suffix entries such as `.cluster.local` do not match. If `HTTP_PROXY` is set (through `config.proxy.httpProxy` or `additionalEnvVars`), add that service name to `noProxy` (and to any `NO_PROXY` you set in `additionalEnvVars`), otherwise the collector cannot reach the agent. The name is `<release>-kubernetes-agent` (`aikido-agent-kubernetes-agent` with the install command below), or your `fullnameOverride`; check it with `kubectl get svc -n <namespace>`.
 
 ### Custom CA Certificates
 
