@@ -38,7 +38,7 @@ spec:
         - name: sbom-collector
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          image: "{{ .Values.sbomCollector.image.repository }}@{{ required "sbomCollector.image.digest is required" .Values.sbomCollector.image.digest }}"
+          image: {{ include "kubernetes-agent.imageReference" .Values.sbomCollector.image | quote }}
           imagePullPolicy: {{ .Values.sbomCollector.image.pullPolicy }}
           args: ["-health-probe-bind-address=:{{ .Values.healthCheck.port }}"]
           env:
