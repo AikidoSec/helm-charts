@@ -1,11 +1,11 @@
 apiVersion: v2
 name: kubernetes-agent
 description: Install the Aikido Kubernetes Agent to secure and integrate your Kubernetes clusters with Aikido.
-version: 2.20.0
+version: 2.20.1
 appVersion: v1.28.1
 type: application
 dependencies:
   - name: falco
-    version: "9.2.1"
+    version: "9.2.2"
     repository: https://falcosecurity.github.io/charts
     condition: runtimeDetection.enabled
