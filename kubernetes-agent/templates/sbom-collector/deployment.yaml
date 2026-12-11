@@ -116,13 +116,8 @@ spec:
               name: tmp
             - mountPath: /.ecr
               name: ecr-cache-config
-            {{- if eq (int .Values.sbomCollector.securityContext.runAsUser) 0 }}
-            - name: docker-sock
-              mountPath: /var/run/docker.sock
-              readOnly: true
-            - name: containerd-sock
-              mountPath: /run/containerd/containerd.sock
-              readOnly: true
+            {{- with include "sbom-collector.runtimeSocketMounts" . }}
+            {{- . | nindent 12 }}
             {{- end }}
             {{- if .Values.sbomCollector.pullSecretMount.secretName }}
             - name: registry-pull-secret
@@ -161,13 +156,8 @@ spec:
           {{- end }}
         - name: ecr-cache-config
           emptyDir: { }
-        {{- if eq (int .Values.sbomCollector.securityContext.runAsUser) 0 }}
-        - name: docker-sock
-          hostPath:
-            path: /var/run/docker.sock
-        - name: containerd-sock
-          hostPath:
-            path: /run/containerd/containerd.sock
+        {{- with include "sbom-collector.runtimeSocketVolumes" . }}
+        {{- . | nindent 8 }}
         {{- end }}
         {{- if .Values.sbomCollector.pullSecretMount.secretName }}
         - name: registry-pull-secret
