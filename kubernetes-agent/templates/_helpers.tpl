@@ -157,6 +157,41 @@ app.kubernetes.io/version: {{ .Values.sbomCollector.image.tag | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
+{{/* Preserve the socket defaults when --reuse-values uses an older chart's values. An explicit empty list disables the corresponding entries. */}}
+{{- define "sbom-collector.runtimeSocketVolumes" -}}
+{{- if eq (int .Values.sbomCollector.securityContext.runAsUser) 0 -}}
+{{- if hasKey .Values.sbomCollector "runtimeSockets" -}}
+{{- with .Values.sbomCollector.runtimeSockets -}}
+{{- toYaml . -}}
+{{- end -}}
+{{- else -}}
+- name: docker-sock
+  hostPath:
+    path: /var/run/docker.sock
+- name: containerd-sock
+  hostPath:
+    path: /run/containerd/containerd.sock
+{{- end -}}
+{{- end -}}
+{{- end }}
+
+{{- define "sbom-collector.runtimeSocketMounts" -}}
+{{- if eq (int .Values.sbomCollector.securityContext.runAsUser) 0 -}}
+{{- if hasKey .Values.sbomCollector "runtimeSocketMounts" -}}
+{{- with .Values.sbomCollector.runtimeSocketMounts -}}
+{{- toYaml . -}}
+{{- end -}}
+{{- else -}}
+- name: docker-sock
+  mountPath: /var/run/docker.sock
+  readOnly: true
+- name: containerd-sock
+  mountPath: /run/containerd/containerd.sock
+  readOnly: true
+{{- end -}}
+{{- end -}}
+{{- end }}
+
 {{/*
 Name of the Falco DaemonSet. Used for the agent's RBAC rule and passed to the agent as
 FALCO_DAEMONSET_NAME.

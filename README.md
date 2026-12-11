@@ -127,6 +127,20 @@ Aikido can generate SBOMs (Software Bill of Materials) for container images depl
 
 For pulling, the collector attempts first to pull the images from the nodes' cache, through the containerd/docker sockets. If the image is not found in the cache, it will attempt to pull it from the registry. For private registries, the collector requires access to the same image pull secrets that pods use.
 
+`sbomCollector.runtimeSockets` and `sbomCollector.runtimeSocketMounts` replace the default lists of runtime socket volumes and mounts. If you remove or rename a volume, update the matching mount. Keep the collector's default in-container socket paths when changing the node paths.
+
+```yaml
+sbomCollector:
+  runtimeSockets:
+    - name: containerd-sock
+      hostPath:
+        path: /run/k3s/containerd/containerd.sock
+  runtimeSocketMounts:
+    - name: containerd-sock
+      mountPath: /run/containerd/containerd.sock
+      readOnly: true
+```
+
 If your containerd images are stored in a non-default namespace, configure the namespace used for node-local containerd cache lookups:
 
 ```yaml
