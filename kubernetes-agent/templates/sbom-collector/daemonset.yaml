@@ -32,7 +32,7 @@ spec:
       priorityClassName: {{ . }}
       {{- end }}
       securityContext:
-        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+        {{- toYaml (.Values.sbomCollector.podSecurityContext | default .Values.podSecurityContext) | nindent 8 }}
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
@@ -85,6 +85,12 @@ spec:
             - name: NO_PROXY
               value: {{ .Values.config.proxy.noProxy | quote }}
             {{- end }}
+            {{- with .Values.additionalEnvVars }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- with .Values.sbomCollector.additionalEnvVars }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           ports:
             - name: health
               containerPort: {{ .Values.healthCheck.port }}
@@ -113,13 +119,8 @@ spec:
               name: tmp
             - mountPath: /.ecr
               name: ecr-cache-config
-            {{- if eq (int .Values.sbomCollector.securityContext.runAsUser) 0 }}
-            - name: docker-sock
-              mountPath: /var/run/docker.sock
-              readOnly: true
-            - name: containerd-sock
-              mountPath: /run/containerd/containerd.sock
-              readOnly: true
+            {{- with include "sbom-collector.runtimeSocketMounts" . }}
+            {{- . | nindent 12 }}
             {{- end }}
             {{- if .Values.sbomCollector.pullSecretMount.secretName }}
             - name: registry-pull-secret
@@ -140,16 +141,15 @@ spec:
       terminationGracePeriodSeconds: 30
       volumes:
         - name: tmp
+          {{- with .Values.sbomCollector.tmpVolume }}
+          {{- toYaml . | nindent 10 }}
+          {{- else }}
           emptyDir: { }
+          {{- end }}
         - name: ecr-cache-config
           emptyDir: { }
-        {{- if eq (int .Values.sbomCollector.securityContext.runAsUser) 0 }}
-        - name: docker-sock
-          hostPath:
-            path: /var/run/docker.sock
-        - name: containerd-sock
-          hostPath:
-            path: /run/containerd/containerd.sock
+        {{- with include "sbom-collector.runtimeSocketVolumes" . }}
+        {{- . | nindent 8 }}
         {{- end }}
         {{- if .Values.sbomCollector.pullSecretMount.secretName }}
         - name: registry-pull-secret

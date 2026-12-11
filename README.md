@@ -21,12 +21,14 @@ config:
   proxy:
     httpProxy: 'http://proxy.company.com:8080'
     httpsProxy: 'http://proxy.company.com:8080'
-    noProxy: 'localhost,127.0.0.1,.local,.cluster.local'
+    noProxy: 'localhost,127.0.0.1,.local,.cluster.local,aikido-agent-kubernetes-agent'
 ```
+
+The SBOM collector reaches the agent over plain HTTP using the agent service's short name, which suffix entries such as `.cluster.local` do not match. If `HTTP_PROXY` is set (through `config.proxy.httpProxy` or `additionalEnvVars`), add that service name to `noProxy` (and to any `NO_PROXY` you set in `additionalEnvVars`), otherwise the collector cannot reach the agent. The name is `<release>-kubernetes-agent` (`aikido-agent-kubernetes-agent` with the install command below), or your `fullnameOverride`; check it with `kubectl get svc -n <namespace>`.
 
 ### Custom CA Certificates
 
-If your cluster uses a TLS-intercepting proxy, the agent container may not trust the proxy's CA certificate. You can mount a custom CA bundle using `additionalVolumes` and `additionalVolumeMounts`, and point Go's TLS stack at it with the `SSL_CERT_FILE` or `SSL_CERT_DIR` environment variable.
+If your cluster uses a TLS-intercepting proxy, or the SBOM collector pulls images from a registry with a private CA, the containers may not trust that CA certificate. You can mount a custom CA bundle using `additionalVolumes` and `additionalVolumeMounts`, and point Go's TLS stack at it with the `SSL_CERT_FILE` or `SSL_CERT_DIR` environment variable.
 
 ```yaml
 additionalEnvVars:
@@ -46,6 +48,10 @@ additionalVolumeMounts:
 ```
 
 The volume source can be a `hostPath`, `configMap`, `secret`, or any other Kubernetes volume type that contains your CA bundle.
+
+These top-level keys apply to both the agent and the SBOM collector. To target a single component, use `agent.additionalEnvVars`, `agent.additionalVolumes`, `agent.additionalVolumeMounts` or their `sbomCollector.*` equivalents; they are appended after the shared lists.
+
+Environment variables that use `valueFrom.secretKeyRef` or `configMapKeyRef` are injected when the pod starts and are not refreshed afterwards. Restart the agent or SBOM collector after rotating a referenced Secret, or mount the value as a volume instead, as shown above.
 
 ## Installation
 
@@ -121,6 +127,20 @@ Aikido can generate SBOMs (Software Bill of Materials) for container images depl
 
 For pulling, the collector attempts first to pull the images from the nodes' cache, through the containerd/docker sockets. If the image is not found in the cache, it will attempt to pull it from the registry. For private registries, the collector requires access to the same image pull secrets that pods use.
 
+`sbomCollector.runtimeSockets` and `sbomCollector.runtimeSocketMounts` replace the default lists of runtime socket volumes and mounts. If you remove or rename a volume, update the matching mount. Keep the collector's default in-container socket paths when changing the node paths.
+
+```yaml
+sbomCollector:
+  runtimeSockets:
+    - name: containerd-sock
+      hostPath:
+        path: /run/k3s/containerd/containerd.sock
+  runtimeSocketMounts:
+    - name: containerd-sock
+      mountPath: /run/containerd/containerd.sock
+      readOnly: true
+```
+
 If your containerd images are stored in a non-default namespace, configure the namespace used for node-local containerd cache lookups:
 
 ```yaml
@@ -129,6 +149,28 @@ sbomCollector:
 ```
 
 For environments running on managed Kubernetes services, Aikido supports authentication via native workload identities.
+
+### Temporary storage for image scans
+
+The SBOM collector uses a node-local `emptyDir` for `/tmp` by default. To use separate storage, configure a generic ephemeral volume:
+
+```yaml
+sbomCollector:
+  enabled: true
+  tmpVolume:
+    ephemeral:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: my-storage-class
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 20Gi
+```
+
+Choose a StorageClass that provisions storage off the node, and size the claim for unpacked images. Kubernetes creates and deletes one claim per collector pod.
+
+If `/tmp` isn't writable by the collector and your storage driver supports `fsGroup`, set `sbomCollector.podSecurityContext.fsGroup`. This works in both modes. If the collector's pod security context is empty, the DaemonSet falls back to the top-level `podSecurityContext`.
 
 ### Private registry authentication
 
@@ -320,7 +362,7 @@ runtimeDetection:
 
 ### Falco configuration
 
-The `falco:` key in `values.yaml` passes configuration directly to the Falco subchart. It is not part of the public API of this chart and may change between versions. Only modify it if you need to override Falco behavior beyond what `runtimeDetection.*` exposes. See the [Falco chart documentation](https://github.com/falcosecurity/charts/tree/falco-9.2.1/charts/falco) for available values.
+The `falco:` key in `values.yaml` passes configuration directly to the Falco subchart. It is not part of the public API of this chart and may change between versions. Only modify it if you need to override Falco behavior beyond what `runtimeDetection.*` exposes. See the [Falco chart documentation](https://github.com/falcosecurity/charts/tree/falco-9.2.2/charts/falco) for available values.
 
 ## Using ExternalSecrets with the Chart
 

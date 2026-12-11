@@ -2,7 +2,7 @@ agent:
   image:
     repository: public.ecr.aws/aikido-cloud/kubernetes-agent
     pullPolicy: IfNotPresent
-    tag: v1.28.1
+    tag: v1.29.0
     # Set to "" to pull by tag.
     digest: sha256:52578e65307784740aa603cb7bf82456b4199dc42d309519cd0988cce639817e
   service:
@@ -11,9 +11,10 @@ agent:
   priorityClassName: ''
   controllerCacheSyncTimeout: '60m'
   externalSecret: ''
-  # Extra volumes and mounts for the agent only, appended after the top-level lists.
+  # Extra volumes, mounts and env vars for the agent only, appended after the top-level lists.
   additionalVolumes: []
   additionalVolumeMounts: []
+  additionalEnvVars: []
   # Enable auto-updates of the agent and SBOM collector
   # When enabled, the agent can update itself and the SBOM collector by patching deployments/daemonsets
   # When disabled, workload RBAC is still required for restarts and managing enabled components
@@ -52,13 +53,36 @@ sbomCollector:
     tag: v1.12.2
     # Set to "" to pull by tag.
     digest: sha256:b6fbbd02409b41ad08844409149595c78da57c730b7893ff94e430fce79f7b88
-  # Extra volumes and mounts for the SBOM collector only (Deployment or DaemonSet),
+  # Extra volumes, mounts and env vars for the SBOM collector only (Deployment or DaemonSet),
   # appended after the top-level lists.
   additionalVolumes: []
   additionalVolumeMounts: []
+  additionalEnvVars: []
+  # Optional volume source for the SBOM collector's /tmp.
+  # The chart sets the volume name to tmp. Leave empty to use a disk-backed emptyDir.
+  tmpVolume: {}
+  # Pod security context for the SBOM collector (Deployment or DaemonSet).
+  # When empty, the DaemonSet falls back to the top-level podSecurityContext.
+  # Set fsGroup here if your storage driver requires it for write access to /tmp.
+  podSecurityContext: {}
   # If set to true, the agent will run the SBOM collector as a daemonSet.
   # Otherwise, it will run it as a deployment.
   runAsDaemonSet: true
+  # Runtime socket volumes and mounts used when the collector runs as root.
+  runtimeSockets:
+    - name: docker-sock
+      hostPath:
+        path: /var/run/docker.sock
+    - name: containerd-sock
+      hostPath:
+        path: /run/containerd/containerd.sock
+  runtimeSocketMounts:
+    - name: docker-sock
+      mountPath: /var/run/docker.sock
+      readOnly: true
+    - name: containerd-sock
+      mountPath: /run/containerd/containerd.sock
+      readOnly: true
   # Image name patterns to skip during SBOM collection.
   # Patterns are matched against the image name without tag or digest.
   # Example:
@@ -273,6 +297,7 @@ affinity: {}
 
 tolerations: []
 
+# Extra env vars shared by the agent and SBOM collector.
 additionalEnvVars: []
 
 # Extra volumes and mounts shared by the agent and SBOM collector.
@@ -314,7 +339,7 @@ runtimeDetection:
   httpOutputUrl: ""
 
 # Internal Falco subchart configuration.
-# See https://github.com/falcosecurity/charts/tree/falco-9.2.1/charts/falco
+# See https://github.com/falcosecurity/charts/tree/falco-9.2.2/charts/falco
 # Only values that differ from the Falco chart's defaults are listed here.
 falco:
   image:
@@ -322,7 +347,7 @@ falco:
     # Must match the appVersion of the falco chart pinned in Chart.yaml (i.e. the Falco
     # image version that chart revision was built against). This is NOT the kubernetes-agent
     # chart's appVersion.
-    tag: "0.45.1"
+    tag: "0.45.2"
     registry: public.ecr.aws
     repository: aikido-cloud/falco
     # Set the manifest digest for this repository and tag to pull by digest.
