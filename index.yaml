@@ -544,6 +544,22 @@ entries:
   kubernetes-agent:
   - apiVersion: v2
     appVersion: v1.28.1
+    created: "2026-12-11T08:36:33.338910611Z"
+    dependencies:
+    - condition: runtimeDetection.enabled
+      name: falco
+      repository: https://falcosecurity.github.io/charts
+      version: 9.2.1
+    description: Install the Aikido Kubernetes Agent to secure and integrate your
+      Kubernetes clusters with Aikido.
+    digest: a57ad5927b98c5ad164887c1d8e73db3735ea962ad59971b63f7c99dfe12edfa
+    name: kubernetes-agent
+    type: application
+    urls:
+    - https://github.com/AikidoSec/helm-charts/releases/download/kubernetes-agent-2.21.0/kubernetes-agent-2.21.0.tgz
+    version: 2.21.0
+  - apiVersion: v2
+    appVersion: v1.28.1
     created: "2026-12-08T10:31:46.495411549Z"
     dependencies:
     - condition: runtimeDetection.enabled
@@ -1410,4 +1426,4 @@ entries:
     urls:
     - https://github.com/AikidoSec/helm-charts/releases/download/kubernetes-agent-1.0.0/kubernetes-agent-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-08T10:31:46.495622173Z"
+generated: "2026-12-11T08:36:33.339230194Z"
