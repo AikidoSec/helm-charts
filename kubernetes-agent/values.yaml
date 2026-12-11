@@ -2,7 +2,9 @@ agent:
   image:
     repository: public.ecr.aws/aikido-cloud/kubernetes-agent
     pullPolicy: IfNotPresent
-    tag: v1.29.0
+    tag: v1.30.0
+    # Set to "" to pull by tag.
+    digest: sha256:73950f2f725552548cdd3c176e288ab7ed8060dbb6544b7dee1a752f9af4f034
   service:
     port: 8091
     metricsPort: 8080
@@ -48,7 +50,9 @@ sbomCollector:
   image:
     repository: public.ecr.aws/aikido-cloud/kubernetes-sbom-collector
     pullPolicy: IfNotPresent
-    tag: v1.12.2
+    tag: v1.12.3
+    # Set to "" to pull by tag.
+    digest: sha256:52a6d7ca8d19ef2ffc721ccccd9432f9bb1318a6593edfae6b439d872ce6c7d1
   # Extra volumes, mounts and env vars for the SBOM collector only (Deployment or DaemonSet),
   # appended after the top-level lists.
   additionalVolumes: []
@@ -346,7 +350,10 @@ falco:
     tag: "0.45.2"
     registry: public.ecr.aws
     repository: aikido-cloud/falco
+    # Set the manifest digest for this repository and tag to pull by digest.
+    digest: sha256:1562a643953f938e02f47319b5214d93a235f11f646d60e9b8a516fd5a64698e
   driver:
+    # Note: Using any other driver kind that requires initContainers with `agent.autoUpdate` enabled will not work on clusters that require digest pinned images.
     kind: modern_ebpf
 
   # Makes the DaemonSet name predictable: RELEASE-NAME-kubernetes-agent-runtime-detection

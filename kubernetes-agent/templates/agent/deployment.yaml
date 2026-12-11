@@ -39,7 +39,7 @@ spec:
         - name: {{ .Chart.Name }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          image: "{{ .Values.agent.image.repository }}:{{ .Values.agent.image.tag }}"
+          image: {{ include "kubernetes-agent.imageReference" .Values.agent.image | quote }}
           imagePullPolicy: {{ .Values.agent.image.pullPolicy }}
           args: ["-health-probe-bind-address=:{{ .Values.healthCheck.port }}"]
           env:
@@ -59,6 +59,12 @@ spec:
               value: "{{ .Values.agent.controllerCacheSyncTimeout }}"
             - name: RUN_COLLECTOR_AS_DAEMONSET
               value: "{{ .Values.sbomCollector.runAsDaemonSet }}"
+            - name: AGENT_IMAGE_REPOSITORY
+              value: {{ .Values.agent.image.repository | quote }}
+            {{- if .Values.sbomCollector.enabled }}
+            - name: SBOM_COLLECTOR_IMAGE_REPOSITORY
+              value: {{ .Values.sbomCollector.image.repository | quote }}
+            {{- end }}
             - name: CONFIG_SECRET_NAME
               value: "{{ include "kubernetes-agent.secretName" . }}"
             {{- $sharedToken := .Values.config.sharedToken | default dict }}
@@ -77,6 +83,8 @@ spec:
               value: {{ .Values.runtimeDetection.port | quote }}
             - name: FALCO_DAEMONSET_NAME
               value: {{ include "kubernetes-agent.runtimeDetectionName" . | quote }}
+            - name: FALCO_IMAGE_REPOSITORY
+              value: {{ include "kubernetes-agent.falcoImageRepository" .Values.falco.image | quote }}
             {{- end }}
             - name: GOMEMLIMIT
               value: "{{ include "kubernetes-agent.goMemLimit" . }}"
