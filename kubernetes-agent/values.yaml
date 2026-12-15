@@ -2,9 +2,9 @@ agent:
   image:
     repository: public.ecr.aws/aikido-cloud/kubernetes-agent
     pullPolicy: IfNotPresent
-    tag: v1.30.0
+    tag: v1.30.1
     # Set to "" to pull by tag.
-    digest: sha256:73950f2f725552548cdd3c176e288ab7ed8060dbb6544b7dee1a752f9af4f034
+    digest: sha256:8292a82547dea66f6b5e23479c5afc84408a923d6ab8eb3c32511fab43fb9bcf
   service:
     port: 8091
     metricsPort: 8080
