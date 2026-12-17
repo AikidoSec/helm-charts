@@ -2,9 +2,9 @@ agent:
   image:
     repository: public.ecr.aws/aikido-cloud/kubernetes-agent
     pullPolicy: IfNotPresent
-    tag: v1.30.1
+    tag: v1.30.2
     # Set to "" to pull by tag.
-    digest: sha256:8292a82547dea66f6b5e23479c5afc84408a923d6ab8eb3c32511fab43fb9bcf
+    digest: sha256:5ee04a68def5e938e6fc72016a260673c88814c4f1c4b06d7609f7b67d9a7660
   service:
     port: 8091
     metricsPort: 8080
@@ -50,9 +50,9 @@ sbomCollector:
   image:
     repository: public.ecr.aws/aikido-cloud/kubernetes-sbom-collector
     pullPolicy: IfNotPresent
-    tag: v1.12.3
+    tag: v1.13.0
     # Set to "" to pull by tag.
-    digest: sha256:52a6d7ca8d19ef2ffc721ccccd9432f9bb1318a6593edfae6b439d872ce6c7d1
+    digest: sha256:d7a28def0d8645eb48ac182f1cbd1a58499eb61da9448457d0ad14ae7ce6ebd4
   # Extra volumes, mounts and env vars for the SBOM collector only (Deployment or DaemonSet),
   # appended after the top-level lists.
   additionalVolumes: []
