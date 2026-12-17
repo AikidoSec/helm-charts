@@ -150,6 +150,21 @@ sbomCollector:
 
 For environments running on managed Kubernetes services, Aikido supports authentication via native workload identities.
 
+### Registry mirrors
+
+Use `REGISTRY_MIRRORS` to scan images from a mirror.
+The collector tries local sources if enabled, then the first matching mirror, then the original registry.
+
+This example uses `mirror.svc:5000` for Docker Hub images. `insecure: true` allows plain HTTP.
+
+```yaml
+sbomCollector:
+  additionalEnvVars:
+    - name: REGISTRY_MIRRORS
+      value: >-
+        [{"source":"^docker\\.io/","endpointHost":"mirror.svc:5000","insecure":true}]
+```
+
 ### Temporary storage for image scans
 
 The SBOM collector uses a node-local `emptyDir` for `/tmp` by default. To use separate storage, configure a generic ephemeral volume:
