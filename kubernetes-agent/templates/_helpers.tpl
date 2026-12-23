@@ -30,6 +30,14 @@ Create chart name and version as used by the chart label.
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
+{{- define "kubernetes-agent.imageReference" -}}
+{{- if .digest -}}
+{{- printf "%s@%s" .repository .digest -}}
+{{- else -}}
+{{- printf "%s:%v" .repository (required "image.tag is required when image.digest is empty" .tag) -}}
+{{- end -}}
+{{- end -}}
+
 {{/*
 Common labels
 */}}
@@ -155,6 +163,41 @@ helm.sh/chart: {{ include "kubernetes-agent.chart" . }}
 app.kubernetes.io/version: {{ .Values.sbomCollector.image.tag | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
+{{- end }}
+
+{{/* Preserve the socket defaults when --reuse-values uses an older chart's values. An explicit empty list disables the corresponding entries. */}}
+{{- define "sbom-collector.runtimeSocketVolumes" -}}
+{{- if eq (int .Values.sbomCollector.securityContext.runAsUser) 0 -}}
+{{- if hasKey .Values.sbomCollector "runtimeSockets" -}}
+{{- with .Values.sbomCollector.runtimeSockets -}}
+{{- toYaml . -}}
+{{- end -}}
+{{- else -}}
+- name: docker-sock
+  hostPath:
+    path: /var/run/docker.sock
+- name: containerd-sock
+  hostPath:
+    path: /run/containerd/containerd.sock
+{{- end -}}
+{{- end -}}
+{{- end }}
+
+{{- define "sbom-collector.runtimeSocketMounts" -}}
+{{- if eq (int .Values.sbomCollector.securityContext.runAsUser) 0 -}}
+{{- if hasKey .Values.sbomCollector "runtimeSocketMounts" -}}
+{{- with .Values.sbomCollector.runtimeSocketMounts -}}
+{{- toYaml . -}}
+{{- end -}}
+{{- else -}}
+- name: docker-sock
+  mountPath: /var/run/docker.sock
+  readOnly: true
+- name: containerd-sock
+  mountPath: /run/containerd/containerd.sock
+  readOnly: true
+{{- end -}}
+{{- end -}}
 {{- end }}
 
 {{/*

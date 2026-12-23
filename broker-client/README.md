@@ -80,6 +80,8 @@ helm install broker-client aikido/broker-client -f my-values.yaml --namespace ai
 | `config.nodeTlsRejectUnauthorized` | Disable TLS certificate validation (set to "0") | `""`                               |
 | `config.forceWebsocket`        | Force WebSocket connection (set to "true") | `""`                               |
 | `config.forcePolling`          | Force polling connection (set to "true")   | `""`                               |
+| `config.webhookListenPort`     | Start the optional webhook listener on this port and create a ClusterIP Service for it. The listener is plain HTTP and unauthenticated, so restrict access to the webhook sender | `""` |
+| `config.webhookListenHost`     | Interface the webhook listener binds to. Leave empty in Kubernetes | `""` |
 | `config.noProxy`               | Comma-separated hosts/domains to bypass proxy | `""`                               |
 | `config.mtlsPemContent`        | Combined PEM content (cert + private key) for mTLS client auth to internal resources | `""` |
 | `config.mtlsCaContent`         | CA certificate content (PEM) to verify internal resource servers using a private/self-signed CA | `""` |

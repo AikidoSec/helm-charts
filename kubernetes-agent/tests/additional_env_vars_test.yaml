@@ -1,0 +1,106 @@
+suite: additional env vars
+
+# The top-level additionalEnvVars list is shared by the agent and the SBOM collector, mirroring
+# additionalVolumes/additionalVolumeMounts. The documented custom CA setup (SSL_CERT_FILE plus a
+# mounted CA bundle) only works for image scanning if the collector gets the env var too.
+tests:
+  - it: should add the shared env vars to the agent
+    set:
+      additionalEnvVars:
+        - name: SSL_CERT_FILE
+          value: /etc/ssl/custom/ca-certificates.crt
+    template: templates/agent/deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SSL_CERT_FILE
+            value: /etc/ssl/custom/ca-certificates.crt
+
+  - it: should add the shared env vars to the SBOM collector daemonset
+    set:
+      sbomCollector.enabled: true
+      sbomCollector.runAsDaemonSet: true
+      additionalEnvVars:
+        - name: SSL_CERT_FILE
+          value: /etc/ssl/custom/ca-certificates.crt
+    template: templates/sbom-collector/daemonset.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SSL_CERT_FILE
+            value: /etc/ssl/custom/ca-certificates.crt
+
+  - it: should add the shared env vars to the SBOM collector deployment
+    set:
+      sbomCollector.enabled: true
+      sbomCollector.runAsDaemonSet: false
+      additionalEnvVars:
+        - name: SSL_CERT_FILE
+          value: /etc/ssl/custom/ca-certificates.crt
+    template: templates/sbom-collector/deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SSL_CERT_FILE
+            value: /etc/ssl/custom/ca-certificates.crt
+
+  - it: should add the agent-only env vars to the agent only
+    set:
+      sbomCollector.enabled: true
+      agent.additionalEnvVars:
+        - name: AGENT_ONLY
+          value: "1"
+    asserts:
+      - template: templates/agent/deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: AGENT_ONLY
+            value: "1"
+      - template: templates/sbom-collector/daemonset.yaml
+        notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: AGENT_ONLY
+            value: "1"
+
+  - it: should add the SBOM collector-only env vars to the collector only
+    set:
+      sbomCollector.enabled: true
+      sbomCollector.additionalEnvVars:
+        - name: COLLECTOR_ONLY
+          value: "1"
+    asserts:
+      - template: templates/sbom-collector/daemonset.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: COLLECTOR_ONLY
+            value: "1"
+      - template: templates/agent/deployment.yaml
+        notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: COLLECTOR_ONLY
+            value: "1"
+
+  # Later entries win in Kubernetes, so a component-specific value must override the shared one.
+  - it: should let the collector-only env vars override the shared ones
+    set:
+      sbomCollector.enabled: true
+      additionalEnvVars:
+        - name: SSL_CERT_FILE
+          value: /shared/ca.crt
+      sbomCollector.additionalEnvVars:
+        - name: SSL_CERT_FILE
+          value: /collector/ca.crt
+    template: templates/sbom-collector/daemonset.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[-1]
+          value:
+            name: SSL_CERT_FILE
+            value: /collector/ca.crt

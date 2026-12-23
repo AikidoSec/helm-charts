@@ -133,14 +133,14 @@ tests:
           path: data["falco.yaml"]
           pattern: "- /etc/falco/config.d"
 
-  - it: daemonset main container should use the pinned Falco image tag
+  - it: daemonset main container should use the pinned Falco image digest
     set:
       runtimeDetection.enabled: true
     template: charts/falco/templates/daemonset.yaml
     asserts:
       - matchRegex:
           path: spec.template.spec.containers[0].image
-          pattern: ":0\\.45\\.1$"
+          pattern: '@sha256:[a-f0-9]{64}$'
 
   # --- agent deployment ---
 
