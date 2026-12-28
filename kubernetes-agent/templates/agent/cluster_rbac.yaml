@@ -121,7 +121,6 @@ rules:
     resources:
       - applications
       - rollouts
-      - workflows
       - workflowtemplates
       - clusterworkflowtemplates
       - cronworkflows
