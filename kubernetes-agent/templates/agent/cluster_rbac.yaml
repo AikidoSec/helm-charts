@@ -121,6 +121,9 @@ rules:
     resources:
       - applications
       - rollouts
+      - workflowtemplates
+      - clusterworkflowtemplates
+      - cronworkflows
     verbs: [ "get","list","watch" ]
   # autoscalers
   - apiGroups: [ "autoscaling" ]
