@@ -26,6 +26,8 @@ git push origin broker-client-1.0.22
 
 The release workflow validates that the tag matches `Chart.yaml` before publishing.
 
+Release-tag creation must be restricted to approved maintainers through a GitHub tag ruleset, without CI-token bypass access. Update and deletion protection alone does not prevent pipelines from creating tags.
+
 ### 3. Monitor the Release
 
 Go to the Actions tab in GitHub and watch the "Release & Publish" workflow. The workflow creates the GitHub release, uploads the packaged chart, and updates the Helm repository index.
