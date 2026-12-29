@@ -12,6 +12,7 @@ jobs:
     if: github.ref_type == 'tag'
     concurrency:
       group: helm-release
+      queue: max
       cancel-in-progress: false
     permissions:
       contents: write
